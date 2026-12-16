@@ -1,0 +1,17 @@
+/* 吸顶筛选条：整页滚动 + 原生导航栏，top: 0 贴在标题栏下方。
+   不带外边距，上间距用 padding 预留，吸附时底色完整、无透缝、不跳动。 */
+.chips-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 -18px;
+  padding: 18px 18px 7px;
+  background: #FBF7F0;
+  border-bottom: 1px solid #EBE2D3;
+  box-shadow: 0 8px 12px -10px rgba(72, 54, 38, 0.45);
+}
+
+/* 覆盖 app.wxss 里的 .chips margin-top，避免吸顶条内部多出空隙 */
+.chips-bar .chips {
+  margin-top: 0;
+}

@@ -1,0 +1,18 @@
+<view class="row" bindtap="onTap" hover-class="row--hover">
+  <view class="row__thumb" style="{{item.cover_url ? '' : 'background: ' + item.grad}}">
+    <image wx:if="{{item.cover_url}}" class="row__thumb-img" src="{{item.cover_url}}" mode="aspectFill" />
+    <text wx:else>{{item.emoji || (item.type === 'recipe' ? '烹' : '妙')}}</text>
+  </view>
+  <view class="row__text">
+    <view class="row__title">{{item.title}}</view>
+    <view class="row__sub">
+      <view class="row__subtitle">{{item.subtitle}}</view>
+      <view class="row__media" wx:if="{{mediaLabel}}">
+        <image class="row__media-icon" src="{{mediaIcon}}" mode="aspectFit" />
+        <text>{{mediaLabel}}</text>
+      </view>
+    </view>
+    <view class="row__marks" wx:if="{{tasteMarks.length}}">按忌口提醒：{{tasteMarks}}</view>
+  </view>
+  <image class="row__go" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+</view>

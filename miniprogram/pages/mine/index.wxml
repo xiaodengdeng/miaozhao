@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="stat">
+    <view class="stat__cell" data-type="fav" bindtap="openList" hover-class="stat__cell--hover">
+      <text class="stat__num stat__num--clay">{{favCount}}</text>
+      <text class="stat__label">收藏</text>
+    </view>
+    <view class="stat__cell" data-type="tip" bindtap="openList" hover-class="stat__cell--hover">
+      <text class="stat__num stat__num--olive">{{doneTips}}</text>
+      <text class="stat__label">用过的妙招</text>
+    </view>
+    <view class="stat__cell" data-type="recipe" bindtap="openList" hover-class="stat__cell--hover">
+      <text class="stat__num stat__num--clay">{{doneRecipes}}</text>
+      <text class="stat__label">做过的菜</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section__title"><view class="section__dot section__dot--clay"></view>设置</view>
+  </view>
+
+  <view class="setting" bindtap="onTasteTap" hover-class="setting--hover">
+    <view class="setting__main">
+      <text class="setting__label">口味与忌口</text>
+      <text class="setting__desc">不吃或不能吃的先记下来，之后的内容会照顾到</text>
+    </view>
+    <text class="setting__go">{{tasteLabel}} ›</text>
+  </view>
+
+  <view class="setting" bindtap="showAbout" hover-class="setting--hover">
+    <view class="setting__main">
+      <text class="setting__label">关于粮仓光语</text>
+      <text class="setting__desc">版本、内容口径与隐私说明</text>
+    </view>
+    <text class="setting__go">›</text>
+  </view>
+
+  <taste-sheet visible="{{tasteVisible}}" bind:close="closeTaste" />
+  <about-sheet visible="{{aboutVisible}}" bind:close="closeAbout" />
+  <net-bar />
+</view>

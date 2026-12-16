@@ -1,0 +1,394 @@
+.detail {
+  padding-bottom: 100px;
+}
+
+/* 分享详情无底部按钮，不需要给固定栏留空 */
+.detail--plain {
+  padding-bottom: 24px;
+}
+
+.detail__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.detail__title {
+  flex: none;
+  min-width: 0;
+  font-family: "Songti SC", "Noto Serif SC", serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 10px 0 4px;
+}
+
+.detail__author {
+  flex: none;
+  max-width: 100%;
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #8C857C;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.cover {
+  width: 100%;
+  height: 191px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  background: #F2EADC;
+}
+
+.meta__item {
+  font-size: 10.5px;
+  color: #6E6659;
+  background: #FFFFFF;
+  border: 1px solid #EBE2D3;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
+.risk {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #9C3E1F;
+  background: #FBE9E1;
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-bottom: 12px;
+}
+
+.video {
+  width: 100%;
+  height: 191px;
+  border-radius: 12px;
+  background: #000000;
+}
+
+.video-caption {
+  font-size: 11px;
+  color: #A79C8B;
+  margin: 8px 2px 0;
+}
+
+.media-gap {
+  margin-bottom: 12px;
+}
+
+/* 其他类型：分组信息与单文件标题 */
+.media-group {
+  background: #FFFFFF;
+  border: 1px solid #F2EADC;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.media-group__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2E2A26;
+}
+
+.media-group__desc {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6E6659;
+  margin-top: 4px;
+}
+
+.media-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2E2A26;
+  margin: 10px 2px 6px;
+}
+
+/* 其他类型富文本正文 */
+.rich-content {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #2E2A26;
+  background: #FFFFFF;
+  border: 1px solid #F2EADC;
+  border-radius: 16px;
+  padding: 13px 14px;
+  margin-top: 12px;
+}
+
+.rich-content image,
+.rich-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 背景音频卡：播放/暂停 + 进度；播放器是全局实例，离开页面也在播 */
+.audio-card {
+  background: #FFFFFF;
+  border: 1px solid #F2EADC;
+  border-radius: 16px;
+  padding: 13px 14px 10px;
+  margin-bottom: 12px;
+}
+
+.audio-card__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.audio-card__btn {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: #C4532E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audio-card__btn--playing {
+  background: #9C3E1F;
+}
+
+.audio-card__icon {
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid #FFFFFF;
+  margin-left: 3px;
+}
+
+.audio-card__pause {
+  display: flex;
+  gap: 3px;
+}
+
+.audio-card__bar {
+  width: 3px;
+  height: 13px;
+  background: #FFFFFF;
+  border-radius: 2px;
+}
+
+.audio-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.audio-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.audio-card__times {
+  font-size: 10.5px;
+  color: #A79C8B;
+  margin-bottom: 2px;
+}
+
+.audio-card__slider {
+  margin: 0 2px;
+}
+
+.audio-card__hint {
+  font-size: 10.5px;
+  color: #A79C8B;
+  margin-top: 6px;
+  padding-left: 54px;
+}
+
+.one-liner {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #2E2A26;
+  background: #F6E1D6;
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-top: 14px;
+}
+
+.scene {
+  font-size: 11.5px;
+  color: #6E6659;
+  margin-top: 12px;
+}
+
+.block {
+  margin-top: 22px;
+}
+
+.block--safe {
+  background: #EEF1E4;
+  border-radius: 12px;
+  padding: 12px 13px;
+}
+
+.block__title {
+  font-family: "Songti SC", "Noto Serif SC", serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #F2EADC;
+}
+
+.line__name {
+  color: #2E2A26;
+}
+
+.line__amount {
+  color: #A79C8B;
+}
+
+.step {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.step__no {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #C4532E;
+  color: #FFFFFF;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.step__text {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.step__image {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 8px;
+  background: #F2EADC;
+}
+
+.step__tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.tag {
+  font-size: 10px;
+  color: #6E6659;
+  background: #F5EFE4;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+
+.step__key {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #556638;
+  margin-top: 6px;
+}
+
+.pitfall {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #6E6659;
+}
+
+.footnote {
+  font-size: 11px;
+  color: #A79C8B;
+  text-align: center;
+  margin-top: 28px;
+}
+
+.retry {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 12px;
+  color: #9C3E1F;
+  border: 1px solid #EBCDBB;
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+  padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+  background: #FBF7F0;
+  border-top: 1px solid #EBE2D3;
+}
+
+.footer__btn {
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid #EBE2D3;
+  background: #FFFFFF;
+  color: #6E6659;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.footer__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.footer__btn--ghost {
+  flex: 1;
+}
+
+.footer__btn--primary {
+  flex: 1.4;
+  background: #C4532E;
+  border-color: #C4532E;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.footer__btn--on {
+  border-color: #EBCDBB;
+  background: #F6E1D6;
+  color: #9C3E1F;
+  font-weight: 600;
+}

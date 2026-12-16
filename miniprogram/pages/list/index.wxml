@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="tabs">
+    <view
+      class="tab {{tab === item.key ? 'tab--on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onTabTap"
+      hover-class="tab--hover"
+    >{{item.label}}</view>
+  </view>
+
+  <pack-error
+    wx:if="{{packStatus === 'error' && !hasPack}}"
+    error="{{packError}}"
+    bind:retry="retryPack"
+  />
+
+  <block wx:if="{{loading}}">
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+  </block>
+
+  <row-card wx:for="{{items}}" wx:key="id" item="{{item}}" bind:select="openDetail" />
+  <view class="empty" wx:if="{{!loading && items.length === 0 && packStatus === 'ready'}}">{{emptyText}}</view>
+
+  <net-bar />
+</view>

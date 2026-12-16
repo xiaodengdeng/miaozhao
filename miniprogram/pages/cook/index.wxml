@@ -1,0 +1,78 @@
+<view class="page">
+  <view class="askbar">
+    <image class="askbar__icon" src="/assets/icons/search.svg" mode="aspectFit" />
+    <input
+      class="askbar__input"
+      placeholder="冰箱里有鸡蛋和番茄，能做什么？"
+      value="{{q}}"
+      confirm-type="search"
+      bindinput="onSearch"
+      bindconfirm="onSearchConfirm"
+    />
+  </view>
+
+  <view class="chips-bar">
+    <view class="chips">
+      <view class="chip {{time === '20' ? 'chip--cook-on' : ''}}" bindtap="toggleTime">20 分钟</view>
+      <view class="chip {{fast ? 'chip--cook-on' : ''}}" bindtap="toggleFast">快手</view>
+      <view
+        class="chip {{item.on ? 'chip--cook-on' : ''}}"
+        wx:for="{{ingredients}}"
+        wx:key="name"
+        data-name="{{item.name}}"
+        bindtap="toggleIng"
+      >{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="search-hint search-hint--warn" wx:if="{{fallbackLocal}}">
+    <text>网络不太稳，下面是本地缓存结果</text>
+    <text class="search-hint__retry" bindtap="retrySearch">重试</text>
+  </view>
+  <view class="search-hint search-hint--warn" wx:elif="{{searchFailed}}">
+    <text>搜索失败，请检查网络</text>
+    <text class="search-hint__retry" bindtap="retrySearch">重试</text>
+  </view>
+
+  <pack-error
+    wx:if="{{packStatus === 'error' && !hasPack}}"
+    error="{{packError}}"
+    bind:retry="retryPack"
+  />
+
+  <block wx:elif="{{loading}}">
+    <view class="section">
+      <view class="section__title"><view class="section__dot section__dot--clay"></view>今天做点什么</view>
+    </view>
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+  </block>
+
+  <block wx:else>
+    <block wx:if="{{showRecommend}}">
+      <view class="section">
+        <view class="section__title"><view class="section__dot section__dot--clay"></view>今天做点什么</view>
+      </view>
+      <row-card wx:for="{{recommend}}" wx:key="id" item="{{item}}" bind:select="openRecommend" />
+    </block>
+
+    <view class="section">
+      <view class="section__title"><view class="section__dot section__dot--clay"></view>全部菜谱</view>
+      <text class="section__count">{{total}} 条</text>
+    </view>
+
+    <row-card wx:for="{{list}}" wx:key="id" item="{{item}}" bind:select="openDetail" />
+    <view class="empty" wx:if="{{list.length === 0}}">{{emptyText || '没有符合的菜谱，去掉一个条件试试'}}</view>
+
+    <view class="load-more" wx:if="{{!fallbackLocal && !searchFailed && !searching && list.length > 0}}">
+      <view class="load-more__hint" wx:if="{{loadingMore}}">
+        <view class="loading-spinner"></view>正在加载…
+      </view>
+      <view class="load-more__hint load-more__hint--error" wx:elif="{{loadMoreFailed}}" bindtap="retryLoadMore">加载失败，点这里重试</view>
+      <view class="load-more__hint" wx:elif="{{!hasMore}}">没有更多了</view>
+    </view>
+  </block>
+
+  <net-bar />
+</view>

@@ -1,0 +1,47 @@
+/* 吸顶分类条：页面整页滚动，原生导航栏在 WebView 之外，top: 0 即贴合标题栏下沿。
+   不带外边距：sticky 以 margin box 计算，带 margin-top 会在吸附时留下透缝，
+   因此用 padding-top 预留上间距，吸附后底色完整盖住下方内容，不出现穿透和跳动。 */
+.chips-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 -18px;
+  padding: 18px 18px 7px;
+  background: #FBF7F0;
+  border-bottom: 1px solid #EBE2D3;
+  box-shadow: 0 8px 12px -10px rgba(72, 54, 38, 0.45);
+}
+
+.chips-scroll {
+  white-space: nowrap;
+}
+
+.chip-row {
+  display: inline-flex;
+  gap: 7px;
+  padding-bottom: 4px;
+}
+
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #EEF1E4;
+  border: 1px solid #DFE5CF;
+}
+
+.guide__text {
+  flex: 1;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #556638;
+}
+
+.guide__close {
+  flex: none;
+  font-size: 11px;
+  color: #9C3E1F;
+}

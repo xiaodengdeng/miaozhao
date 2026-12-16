@@ -1,0 +1,6 @@
+<view class="pe">
+  <text class="pe__badge" wx:if="{{error.badge}}">{{error.badge}}</text>
+  <text class="pe__title">{{error.title || '内容没加载出来'}}</text>
+  <text class="pe__desc">{{error.desc || '网络或服务出了点问题，点重试再试一次。'}}</text>
+  <view class="pe__retry" bindtap="onRetry" hover-class="pe__retry--hover">重试</view>
+</view>

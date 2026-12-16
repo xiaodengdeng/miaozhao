@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "粮仓光语",
+  "usingComponents": {
+    "row-card": "/components/row-card/index",
+    "net-bar": "/components/net-bar/index",
+    "pack-error": "/components/pack-error/index"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的",
+  "usingComponents": {
+    "taste-sheet": "/components/taste-sheet/index",
+    "about-sheet": "/components/about-sheet/index",
+    "net-bar": "/components/net-bar/index"
+  }
+}

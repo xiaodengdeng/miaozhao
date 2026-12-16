@@ -1,0 +1,46 @@
+{
+  "entryPagePath": "pages/tip/index",
+  "pages": [
+    "pages/tip/index",
+    "pages/cook/index",
+    "pages/mine/index",
+    "pages/detail/index",
+    "pages/list/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FBF7F0",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "粮仓光语",
+    "backgroundColor": "#FBF7F0",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8C857C",
+    "selectedColor": "#C4532E",
+    "backgroundColor": "#FBF7F0",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/cook/index",
+        "text": "烹饪",
+        "iconPath": "assets/tab/cook-gray.png",
+        "selectedIconPath": "assets/tab/cook-clay.png"
+      },
+      {
+        "pagePath": "pages/tip/index",
+        "text": "妙招",
+        "iconPath": "assets/tab/tip-gray.png",
+        "selectedIconPath": "assets/tab/tip-clay.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "assets/tab/mine-gray.png",
+        "selectedIconPath": "assets/tab/mine-clay.png"
+      }
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "requiredBackgroundModes": ["audio"],
+  "style": "v2"
+}

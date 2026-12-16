@@ -1,0 +1,99 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1px solid #F2EADC;
+  border-radius: 16px;
+  padding: 11px;
+  margin-bottom: 9px;
+}
+
+.row--hover {
+  background: #FDFAF5;
+}
+
+.row__thumb {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  overflow: hidden;
+}
+
+.row__thumb-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.row__text {
+  min-width: 0;
+  flex: 1;
+}
+
+.row__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.row__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row__subtitle {
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: 11px;
+  color: #A79C8B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 内容形态标识：音频 / 视频 / 图文 */
+.row__media {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px 1px 4px;
+  border-radius: 6px;
+  background: #F5EFE5;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #8C857C;
+}
+
+.row__media-icon {
+  width: 11px;
+  height: 11px;
+}
+
+/* 忌口打标：只提醒不过滤，命中用户的忌口设置时显示 */
+.row__marks {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 7px;
+  font-size: 10px;
+  color: #9C3E1F;
+  background: #FBE9E1;
+  border: 1px solid #EBCDBB;
+  border-radius: 6px;
+}
+
+.row__go {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}

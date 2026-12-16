@@ -1,0 +1,30 @@
+.net-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  /* 原生 tabBar 占独立布局、页面可视区在其上方结束，所以只需一个小间距；
+     安全区由原生 tabBar 自身处理，这里再叠 env 只作为兜底 */
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FBE9E1;
+  border: 1px solid #EBCDBB;
+  border-radius: 999px;
+  padding: 8px 14px;
+  box-shadow: 0 4px 14px rgba(72, 54, 38, 0.12);
+}
+
+.net-bar__text {
+  font-size: 11px;
+  color: #9C3E1F;
+}
+
+.net-bar__retry {
+  flex: none;
+  font-size: 11px;
+  color: #9C3E1F;
+  font-weight: 600;
+}

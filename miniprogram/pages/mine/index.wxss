@@ -1,0 +1,87 @@
+/* 顶部三栏统计条：数字衬线体、中间竖分割线，对齐原型 .stat */
+.stat {
+  display: flex;
+  background: #FFFFFF;
+  border: 1px solid #F2EADC;
+  border-radius: 18px;
+  padding: 16px 0;
+  margin-top: 6px;
+}
+
+.stat__cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border-right: 1px solid #F2EADC;
+}
+
+.stat__cell:last-child {
+  border-right: none;
+}
+
+.stat__cell--hover {
+  background: #FDFAF5;
+}
+
+.stat__num {
+  font-family: "Songti SC", "Noto Serif SC", serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stat__num--clay {
+  color: #C4532E;
+}
+
+.stat__num--olive {
+  color: #6E7F4F;
+}
+
+.stat__label {
+  font-size: 10.5px;
+  color: #A79C8B;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1px solid #F2EADC;
+  border-radius: 16px;
+  padding: 13px 14px;
+  margin-bottom: 9px;
+}
+
+.setting--hover {
+  background: #FDFAF5;
+}
+
+.setting__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting__label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.setting__desc {
+  display: block;
+  font-size: 10.5px;
+  color: #A79C8B;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+.setting__go {
+  flex: none;
+  color: #A79C8B;
+  font-size: 13px;
+}

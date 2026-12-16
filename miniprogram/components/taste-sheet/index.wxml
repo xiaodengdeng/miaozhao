@@ -1,0 +1,23 @@
+<view class="overlay" wx:if="{{visible}}" bindtap="close">
+  <view class="sheet" catchtap="stopPropagation">
+    <view class="sheet__head">
+      <text class="sheet__title">口味与忌口</text>
+      <text class="sheet__close" bindtap="close">×</text>
+    </view>
+
+    <view class="taste__desc">勾选不吃或不能吃的，只记录在本机，随时回来改。</view>
+
+    <view class="taste__grid">
+      <view
+        class="taste__chip {{selectedMap[item.key] ? 'taste__chip--on' : ''}}"
+        wx:for="{{options}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="toggleOption"
+        hover-class="taste__chip--hover"
+      >{{item.label}}</view>
+    </view>
+
+    <button class="save-btn" loading="{{saving}}" bindtap="save">保存</button>
+  </view>
+</view>

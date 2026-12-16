@@ -1,0 +1,25 @@
+<view class="overlay" wx:if="{{visible}}" bindtap="close">
+  <view class="sheet" catchtap="stopPropagation">
+    <view class="sheet__head">
+      <text class="sheet__title">关于粮仓光语</text>
+      <text class="sheet__close" bindtap="close">×</text>
+    </view>
+
+    <view class="about__text">{{aboutText}}</view>
+
+    <view class="about__row">
+      <text class="about__label">版本</text>
+      <text class="about__value">{{version || '读取中'}}</text>
+    </view>
+    <view class="about__row">
+      <text class="about__label">内容口径</text>
+      <text class="about__value">每条都写清适用场景与不适用的情况，人工审阅后发布</text>
+    </view>
+    <view class="about__row">
+      <text class="about__label">隐私</text>
+      <text class="about__value">不登录、不上传通讯录，收藏只记在本机与匿名标识下</text>
+    </view>
+
+    <button class="close-btn" bindtap="close">知道了</button>
+  </view>
+</view>

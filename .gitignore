@@ -1,0 +1,8 @@
+node_modules/
+.env
+.admin-credentials.txt
+*.log
+.DS_Store
+miniprogram_npm/
+downloads/
+

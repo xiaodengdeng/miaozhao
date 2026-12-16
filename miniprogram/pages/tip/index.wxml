@@ -1,0 +1,83 @@
+<view class="page">
+  <view class="askbar">
+    <image class="askbar__icon" src="/assets/icons/search.svg" mode="aspectFit" />
+    <input
+      class="askbar__input"
+      placeholder="酱油洒衣服上怎么救？"
+      value="{{q}}"
+      confirm-type="search"
+      bindinput="onSearch"
+      bindconfirm="onSearchConfirm"
+    />
+  </view>
+
+  <view class="guide" wx:if="{{!guideSeen}}">
+    <text class="guide__text">不知道从哪下手？点下面的分类，或直接搜你遇到的麻烦。</text>
+    <text class="guide__close" bindtap="closeGuide">知道了</text>
+  </view>
+
+  <view class="chips-bar">
+    <scroll-view class="chips-scroll" scroll-x enable-flex>
+      <view class="chip-row">
+        <view
+          class="chip {{cat === item.key ? 'chip--tip-on' : ''}}"
+          wx:for="{{cats}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onCatTap"
+        >{{item.label}}<text class="chip__count">{{item.count}}</text></view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="search-hint search-hint--warn" wx:if="{{fallbackLocal}}">
+    <text>网络不太稳，下面是本地缓存结果</text>
+    <text class="search-hint__retry" bindtap="retrySearch">重试</text>
+  </view>
+  <view class="search-hint search-hint--warn" wx:elif="{{searchFailed}}">
+    <text>搜索失败，请检查网络</text>
+    <text class="search-hint__retry" bindtap="retrySearch">重试</text>
+  </view>
+
+  <pack-error
+    wx:if="{{packStatus === 'error' && !hasPack}}"
+    error="{{packError}}"
+    bind:retry="retryPack"
+  />
+
+  <block wx:elif="{{loading}}">
+    <view class="section">
+      <view class="section__title"><view class="section__dot section__dot--olive"></view>本次推荐</view>
+    </view>
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+  </block>
+
+  <block wx:else>
+    <block wx:if="{{showRecommend}}">
+      <view class="section">
+        <view class="section__title"><view class="section__dot section__dot--olive"></view>本次推荐</view>
+      </view>
+      <row-card wx:for="{{recommend}}" wx:key="id" item="{{item}}" bind:select="openRecommend" />
+    </block>
+
+    <view class="section">
+      <view class="section__title"><view class="section__dot section__dot--olive"></view>全部妙招</view>
+      <text class="section__count">{{total}} 条</text>
+    </view>
+
+    <row-card wx:for="{{list}}" wx:key="id" item="{{item}}" bind:select="openDetail" />
+    <view class="empty" wx:if="{{list.length === 0}}">{{emptyText || '没有符合条件的妙招，换个说法或点「全部」'}}</view>
+
+    <view class="load-more" wx:if="{{!fallbackLocal && !searchFailed && !searching && list.length > 0}}">
+      <view class="load-more__hint" wx:if="{{loadingMore}}">
+        <view class="loading-spinner"></view>正在加载…
+      </view>
+      <view class="load-more__hint load-more__hint--error" wx:elif="{{loadMoreFailed}}" bindtap="retryLoadMore">加载失败，点这里重试</view>
+      <view class="load-more__hint" wx:elif="{{!hasMore}}">没有更多了</view>
+    </view>
+  </block>
+
+  <net-bar />
+</view>

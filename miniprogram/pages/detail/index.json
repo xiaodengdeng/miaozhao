@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "详情",
+  "usingComponents": {
+    "feedback-sheet": "/components/feedback-sheet/index",
+    "net-bar": "/components/net-bar/index"
+  }
+}

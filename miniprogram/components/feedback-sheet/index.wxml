@@ -1,0 +1,30 @@
+<view class="overlay" wx:if="{{visible}}" bindtap="close">
+  <view class="sheet" catchtap="stopPropagation">
+    <view class="sheet__head">
+      <text class="sheet__title">{{title}}</text>
+      <text class="sheet__close" bindtap="close">×</text>
+    </view>
+
+    <view
+      class="reason {{selected === item.key ? 'reason--on' : ''}}"
+      wx:for="{{reasons}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="selectReason"
+    >
+      <text>{{item.label}}</text>
+      <image class="reason__check" src="/assets/icons/check.svg" mode="aspectFit" wx:if="{{selected === item.key}}" />
+    </view>
+
+    <textarea
+      wx:if="{{mode !== 'done'}}"
+      class="note"
+      placeholder="补充一句（选填，最多 200 字）"
+      maxlength="200"
+      value="{{note}}"
+      bindinput="onNote"
+    ></textarea>
+
+    <button class="submit" loading="{{submitting}}" bindtap="onSubmit">{{mode === 'done' ? '记一笔' : '提交给编辑'}}</button>
+  </view>
+</view>

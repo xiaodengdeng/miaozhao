@@ -1,0 +1,193 @@
+<view class="page detail {{item && item.type === 'other' ? 'detail--plain' : ''}}">
+  <block wx:if="{{loading}}">
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+    <view class="skeleton-row"></view>
+  </block>
+
+  <view class="empty" wx:elif="{{error}}">
+    {{error}}
+    <view class="retry" bindtap="retry">重试</view>
+  </view>
+
+  <block wx:elif="{{item}}">
+    <view class="detail__head">
+      <view class="detail__title">{{item.title}}</view>
+      <view class="detail__author" wx:if="{{item.author_name}}">作者：{{item.author_name}}</view>
+    </view>
+    <view class="meta">
+      <text class="meta__item" wx:for="{{meta}}" wx:key="*this">{{item}}</text>
+    </view>
+
+    <image wx:if="{{item.cover_url}}" class="cover" src="{{item.cover_url}}" mode="aspectFill" />
+
+    <view class="risk" wx:if="{{item.risk_level === 'safer'}}">这条涉及安全，先看「不适用的情况」再动手。</view>
+    <view class="risk" wx:if="{{tasteMarks.length}}">按你设置的忌口提醒：这条含「{{tasteMarks}}」。</view>
+
+    <video
+      wx:if="{{item.type !== 'other' && item.video && item.video.url}}"
+      class="video"
+      src="{{item.video.url}}"
+      poster="{{item.video.poster}}"
+      controls
+      object-fit="contain"
+    ></video>
+    <view class="video-caption" wx:if="{{item.type !== 'other' && item.video && item.video.url && item.video_caption}}">演示：{{item.video_caption}}</view>
+
+    <view class="audio-card" wx:if="{{item.type !== 'other' && item.audio && item.audio.url}}">
+      <view class="audio-card__main">
+        <view class="audio-card__btn {{audioPlaying ? 'audio-card__btn--playing' : ''}}" bindtap="onAudioToggle">
+          <view class="audio-card__icon" wx:if="{{!audioPlaying}}"></view>
+          <view class="audio-card__pause" wx:else>
+            <view class="audio-card__bar"></view>
+            <view class="audio-card__bar"></view>
+          </view>
+        </view>
+        <view class="audio-card__info">
+          <view class="audio-card__title">语音讲解{{audioPlaying ? ' · 播放中' : ''}}</view>
+          <view class="audio-card__times">剩余 {{audioRemainText}} / {{audioDurationText}}</view>
+          <slider
+            class="audio-card__slider"
+            min="0"
+            max="{{audioDuration || item.audio.duration || 1}}"
+            value="{{audioCurrent}}"
+            activeColor="#C4532E"
+            backgroundColor="#EBE2D3"
+            block-size="12"
+            bindchange="onAudioSeek"
+          />
+        </view>
+      </view>
+      <view class="audio-card__hint">可以锁屏或离开页面继续听</view>
+    </view>
+
+    <!-- 其他类型：多音视频文件 + 富文本正文（支持分组顺序/随机播放） -->
+    <block wx:if="{{item.type === 'other' && item.media && item.media.length}}">
+      <view class="media-group" wx:if="{{item.group && item.group.groupName}}">
+        <view class="media-group__name">{{item.group.groupName}}</view>
+        <view class="media-group__desc" wx:if="{{item.group.groupDescription}}">{{item.group.groupDescription}}</view>
+      </view>
+      <block wx:for="{{item.media}}" wx:key="url">
+        <block wx:if="{{item.type === 'video'}}">
+          <view class="media-title">{{item.title || ('视频 ' + (index + 1))}}</view>
+          <video
+            id="media-video-{{index}}"
+            class="video media-gap"
+            src="{{item.url}}"
+            poster="{{item.poster}}"
+            controls
+            object-fit="contain"
+            data-index="{{index}}"
+            bindended="onMediaVideoEnded"
+          ></video>
+        </block>
+        <view wx:else class="audio-card">
+          <view class="audio-card__main">
+            <view
+              class="audio-card__btn {{mediaAudioIndex === index && mediaAudioPlaying ? 'audio-card__btn--playing' : ''}}"
+              data-index="{{index}}"
+              bindtap="onMediaAudioToggle"
+            >
+              <view class="audio-card__icon" wx:if="{{!(mediaAudioIndex === index && mediaAudioPlaying)}}"></view>
+              <view class="audio-card__pause" wx:else>
+                <view class="audio-card__bar"></view>
+                <view class="audio-card__bar"></view>
+              </view>
+            </view>
+            <view class="audio-card__info">
+              <view class="audio-card__title">
+                {{item.title || ('音频 ' + (index + 1))}}{{mediaAudioIndex === index && mediaAudioPlaying ? ' · 播放中' : ''}}
+              </view>
+              <view class="audio-card__times">
+                <block wx:if="{{mediaAudioIndex === index}}">剩余 {{mediaAudioRemainText}} / {{mediaAudioDurationText}}</block>
+                <block wx:else>{{mediaDurationTexts[index] || '点击播放'}}</block>
+              </view>
+              <slider
+                wx:if="{{mediaAudioIndex === index}}"
+                class="audio-card__slider"
+                min="0"
+                max="{{mediaAudioDuration || item.duration || 1}}"
+                value="{{mediaAudioCurrent}}"
+                activeColor="#C4532E"
+                backgroundColor="#EBE2D3"
+                block-size="12"
+                data-index="{{index}}"
+                bindchanging="onMediaAudioChanging"
+                bindchange="onMediaAudioSeek"
+              />
+            </view>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <view class="rich-content" wx:if="{{item.type === 'other' && item.content_html}}">
+      <rich-text nodes="{{item.content_html}}"></rich-text>
+    </view>
+
+    <view class="one-liner" wx:if="{{item.one_liner}}">{{item.one_liner}}</view>
+
+    <view class="scene" wx:if="{{item.scene_desc}}">适用场景：{{item.scene_desc}}</view>
+
+    <view class="block" wx:if="{{item.materials && item.materials.length}}">
+      <view class="block__title">需要的东西</view>
+      <view class="line" wx:for="{{item.materials}}" wx:key="name">
+        <text class="line__name">{{item.name}}</text>
+        <text class="line__amount" wx:if="{{item.amount}}">{{item.amount}}</text>
+      </view>
+    </view>
+
+    <view class="block" wx:if="{{item.ingredients && item.ingredients.length}}">
+      <view class="block__title">食材</view>
+      <view class="line" wx:for="{{item.ingredients}}" wx:key="name">
+        <text class="line__name">{{item.name}}</text>
+        <text class="line__amount" wx:if="{{item.amount || item.replaceable}}">{{item.amount}}{{item.replaceable ? (item.amount ? ' · 可替换' : '可替换') : ''}}</text>
+      </view>
+    </view>
+
+    <view class="block" wx:if="{{item.steps && item.steps.length}}">
+      <view class="block__title">步骤</view>
+      <view class="step" wx:for="{{item.steps}}" wx:key="no">
+        <view class="step__no">{{item.no}}</view>
+        <view class="step__body">
+          <view class="step__text">{{item.text}}</view>
+          <image wx:if="{{item.image_url}}" class="step__image" src="{{item.image_url}}" mode="widthFix" />
+          <view class="step__tags" wx:if="{{(item.duration && item.duration !== '—') || (item.heat && item.heat !== '—')}}">
+            <text class="tag" wx:if="{{item.duration && item.duration !== '—'}}">{{item.duration}}</text>
+            <text class="tag" wx:if="{{item.heat && item.heat !== '—'}}">{{item.heat}}</text>
+          </view>
+          <view class="step__key" wx:if="{{item.key_point}}">关键：{{item.key_point}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="block" wx:if="{{item.pitfalls && item.pitfalls.length}}">
+      <view class="block__title">翻车提醒</view>
+      <view class="pitfall" wx:for="{{item.pitfalls}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <view class="block block--safe" wx:if="{{item.not_for && item.not_for.length}}">
+      <view class="block__title">不适用的情况</view>
+      <view class="pitfall" wx:for="{{item.not_for}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <view class="footnote" bindtap="openCorrection">发现哪里不对？告诉编辑 ›</view>
+  </block>
+
+  <view class="footer" wx:if="{{item && item.type !== 'other'}}">
+    <view class="footer__btn footer__btn--ghost {{favorite ? 'footer__btn--on' : ''}}" bindtap="toggleFav">
+      <image class="footer__icon" src="{{favorite ? '/assets/icons/heart-fill.svg' : '/assets/icons/heart-line.svg'}}" mode="aspectFit" />
+      <text>{{favorite ? '已收藏' : '收藏'}}</text>
+    </view>
+    <view class="footer__btn footer__btn--primary" bindtap="openDone">照做完了</view>
+  </view>
+
+  <feedback-sheet
+    visible="{{feedbackVisible}}"
+    mode="{{feedbackMode}}"
+    content-id="{{id}}"
+    page="detail"
+    bind:close="closeFeedback"
+  />
+  <net-bar />
+</view>

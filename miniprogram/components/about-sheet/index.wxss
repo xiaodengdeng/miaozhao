@@ -1,0 +1,75 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(46, 42, 38, 0.42);
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #FBF7F0;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sheet__title {
+  font-family: "Songti SC", "Noto Serif SC", serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sheet__close {
+  font-size: 20px;
+  color: #A79C8B;
+  padding: 0 4px;
+}
+
+.about__text {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #6E6659;
+  margin-bottom: 12px;
+}
+
+.about__row {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #EBE2D3;
+  font-size: 12.5px;
+}
+
+.about__label {
+  flex: none;
+  width: 64px;
+  color: #A79C8B;
+}
+
+.about__value {
+  flex: 1;
+  line-height: 1.7;
+  color: #2E2A26;
+}
+
+.close-btn {
+  margin-top: 16px;
+  background: #FFFFFF;
+  color: #6E6659;
+  border: 1px solid #EBE2D3;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+.close-btn::after {
+  border: none;
+}

@@ -1,0 +1,4 @@
+<view class="net-bar" wx:if="{{offline}}">
+  <text class="net-bar__text">网络不太稳，先看已缓存的内容</text>
+  <text class="net-bar__retry" bindtap="retry">重试</text>
+</view>
