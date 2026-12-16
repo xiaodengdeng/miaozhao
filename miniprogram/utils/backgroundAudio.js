@@ -58,11 +58,25 @@ export function toggleAudio(id, audio) {
       manager.pause();
       return;
     }
+    // 上次加载失败：再点一次（播放按钮或重试）时重设 src 重新拉流，不在错误态上 play
+    if (state.error) {
+      playlist = null;
+      loadTrack(id, -1, audio);
+      return;
+    }
     manager.play();
     return;
   }
   playlist = null;
   loadTrack(id, -1, audio);
+}
+
+/** 按完整媒体列表整理出可播放的音频队列（视频项跳过） */
+function makePlaylist(id, mediaList, playMode) {
+  const items = (mediaList || [])
+    .map((item, i) => ({ index: i, track: item }))
+    .filter((item) => item.track.type === 'audio' && item.track.url);
+  return { id, items, playMode };
 }
 
 /**
@@ -80,13 +94,16 @@ export function toggleMediaAudio(id, mediaList, index, playMode = 'sequential') 
       manager.pause();
       return;
     }
+    // 上次加载失败：重设 src 重新拉流，不在错误态上 play
+    if (state.error) {
+      playlist = makePlaylist(id, mediaList, playMode);
+      loadTrack(id, index, media);
+      return;
+    }
     manager.play();
     return;
   }
-  const items = (mediaList || [])
-    .map((item, i) => ({ index: i, track: item }))
-    .filter((item) => item.track.type === 'audio' && item.track.url);
-  playlist = { id, items, playMode };
+  playlist = makePlaylist(id, mediaList, playMode);
   loadTrack(id, index, media);
 }
 

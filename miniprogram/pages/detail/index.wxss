@@ -213,6 +213,37 @@
   padding-left: 54px;
 }
 
+/* 播放失败提示与重试入口 */
+.audio-card__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #9C3E1F;
+  background: #FBE9E1;
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-top: 8px;
+}
+
+.audio-card__error-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.audio-card__retry {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9C3E1F;
+  background: #FFFFFF;
+  border: 1px solid #EBCDBB;
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+
 .one-liner {
   font-size: 13px;
   line-height: 1.7;
