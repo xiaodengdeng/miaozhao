@@ -117,10 +117,13 @@ globalThis.wx = {
   },
   getStorageSync: (key) => storage.get(key),
   setStorageSync: (key, value) => storage.set(key, value),
+  getAccountInfoSync: () => ({ miniProgram: { envVersion: 'develop' } }),
   getNetworkType: ({ success }) => success({ networkType: '4g' }),
   onNetworkStatusChange: () => {},
   navigateTo: () => {},
   setNavigationBarTitle: () => {},
+  showShareMenu: () => {},
+  createVideoContext: () => ({ play() {} }),
   showToast: (opts) => toasts.push(opts.title),
   showModal: () => {},
   showLoading: (opts) => toasts.push(`loading:${opts.title}`),
@@ -159,7 +162,10 @@ const makePage = (options) => {
   return instance;
 };
 
-await import(pathToFileURL(path.join(root, 'miniprogram/config.js')).href);
+const config = await import(pathToFileURL(path.join(root, 'miniprogram/config.js')).href);
+// 开发版必须打本机服务，否则开发机上的冒烟会悄悄打到线上域名
+assert.equal(config.ENV_VERSION, 'develop', 'stub 账号信息为开发版');
+assert.equal(config.API_BASE, base, '开发版请求地址是本机服务');
 await load('app.js');
 const app = { ...appOptions };
 app.onLaunch();

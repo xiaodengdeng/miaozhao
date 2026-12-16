@@ -6,3 +6,5 @@ node_modules/
 miniprogram_npm/
 downloads/
 
+# 微信开发者工具的私有配置（本机调试项、个人 appid 覆盖），不进仓库
+project.private.config.json

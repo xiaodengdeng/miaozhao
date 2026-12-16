@@ -1,0 +1,227 @@
+diff --git a/.gitignore b/.gitignore
+index 1895f29..acb160d 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -6,3 +6,5 @@ node_modules/
+ miniprogram_npm/
+ downloads/
+ 
++# 微信开发者工具的私有配置（本机调试项、个人 appid 覆盖），不进仓库
++project.private.config.json
+diff --git a/README.md b/README.md
+index 8c697fc..6e50229 100644
+--- a/README.md
++++ b/README.md
+@@ -7,7 +7,7 @@
+ 1. 用微信开发者工具导入 **`F:\tuanqi\liangcang`**（不是 `miniprogram` 子目录）。
+ 2. 打开「详情 → 本地设置」，勾选 **「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」**。
+    小程序请求的是本机 `http://127.0.0.1:3010`，未勾选时请求会被工具直接拦截，界面会显示「请求被开发者工具拦住了」的错误态。
+-3. 确认 `appid`（`project.config.json` 里为 `touristappid`，可换成自己的测试号）。
++3. 确认 `appid`：工程配置只在根目录 `project.config.json`（`miniprogramRoot` 指向 `miniprogram/`，`appid` 为 `wx6c85a52ac2385329`）。本机调试项写进 `project.private.config.json`，该文件已加入 `.gitignore`，不要提交。
+ 
+ ## 起服务
+ 
+diff --git a/miniprogram/config.js b/miniprogram/config.js
+index d770220..d04ed05 100644
+--- a/miniprogram/config.js
++++ b/miniprogram/config.js
+@@ -1,17 +1,19 @@
+ const DEV_BASE = 'http://127.0.0.1:3010/v1';
+ const PROD_BASE = 'https://mzapp.peacejoy.top/v1';
+ 
+-// 开发版连本机服务；体验版/正式版走线上域名
+-const resolveBase = () => {
++// 取不到账号信息（老基础库、工具异常）时按开发版处理，避免开发时误连线上
++const readEnvVersion = () => {
+   try {
+-    const { envVersion } = wx.getAccountInfoSync().miniProgram;
+-    return envVersion === 'develop' ? PROD_BASE : PROD_BASE;
++    return wx.getAccountInfoSync().miniProgram.envVersion || 'develop';
+   } catch (err) {
+-    return DEV_BASE;
++    return 'develop';
+   }
+ };
+ 
+-export const API_BASE = resolveBase();
++export const ENV_VERSION = readEnvVersion();
++
++// 开发版连本机服务；体验版/正式版走线上域名
++export const API_BASE = ENV_VERSION === 'develop' ? DEV_BASE : PROD_BASE;
+ 
+ export const STORAGE_KEYS = {
+   pack: 'lc_pack_v1',
+diff --git a/miniprogram/project.config.json b/miniprogram/project.config.json
+deleted file mode 100644
+index 74a7833..0000000
+--- a/miniprogram/project.config.json
++++ /dev/null
+@@ -1,25 +0,0 @@
+-{
+-  "setting": {
+-    "es6": true,
+-    "postcss": true,
+-    "minified": true,
+-    "uglifyFileName": false,
+-    "enhance": true,
+-    "packNpmRelationList": [],
+-    "babelSetting": {
+-      "ignore": [],
+-      "disablePlugins": [],
+-      "outputPath": ""
+-    },
+-    "useCompilerPlugins": false,
+-    "minifyWXML": true
+-  },
+-  "compileType": "miniprogram",
+-  "simulatorPluginLibVersion": {},
+-  "packOptions": {
+-    "ignore": [],
+-    "include": []
+-  },
+-  "appid": "wx6c85a52ac2385329",
+-  "editorSetting": {}
+-}
+\ No newline at end of file
+diff --git a/miniprogram/project.private.config.json b/miniprogram/project.private.config.json
+deleted file mode 100644
+index 0f4e4b2..0000000
+--- a/miniprogram/project.private.config.json
++++ /dev/null
+@@ -1,15 +0,0 @@
+-{
+-  "libVersion": "3.18.0",
+-  "projectname": "miniprogram",
+-  "setting": {
+-    "urlCheck": false,
+-    "coverView": true,
+-    "lazyloadPlaceholderEnable": false,
+-    "skylineRenderEnable": false,
+-    "preloadBackgroundData": false,
+-    "autoAudits": false,
+-    "showShadowRootInWxmlPanel": true,
+-    "compileHotReLoad": true
+-  },
+-  "condition": {}
+-}
+\ No newline at end of file
+diff --git a/miniprogram/utils/packError.js b/miniprogram/utils/packError.js
+index d5cb546..a5fb245 100644
+--- a/miniprogram/utils/packError.js
++++ b/miniprogram/utils/packError.js
+@@ -1,8 +1,12 @@
+ /** 内容包加载错误文案：按“为什么失败”给出不同提示，避免用户把“加载失败”误读成“没有内容” */
++import { ENV_VERSION } from '../config.js';
+ 
+ export const PACK_TIMEOUT_MS = 8000;
+ 
+-const COPY = {
++const IS_DEV = ENV_VERSION === 'develop';
++
++// 开发版：提示指向开发者工具与本机服务，方便自己排查
++const DEV_COPY = {
+   blocked: {
+     badge: '域名被拦',
+     title: '请求被开发者工具拦住了',
+@@ -13,6 +17,24 @@ const COPY = {
+     title: '连不上本地服务',
+     desc: '服务没启动，或地址、端口不对。确认 server 目录里 npm start 在跑，再点重试。',
+   },
++};
++
++// 体验版/正式版：用户看不懂开发者工具和 npm start，只说明可重试
++const USER_COPY = {
++  blocked: {
++    badge: '网络异常',
++    title: '内容暂时没加载出来',
++    desc: '网络或服务暂时不可用，请稍后重试。',
++  },
++  offline: {
++    badge: '网络异常',
++    title: '内容暂时没加载出来',
++    desc: '网络或服务暂时不可用，请稍后重试。',
++  },
++};
++
++const COPY = {
++  ...(IS_DEV ? DEV_COPY : USER_COPY),
+   timeout: {
+     badge: '加载超时',
+     title: '超过 8 秒没有响应',
+diff --git a/project.config.json b/project.config.json
+index 01bb688..1309081 100644
+--- a/project.config.json
++++ b/project.config.json
+@@ -2,15 +2,28 @@
+   "description": "粮仓光语 · 微信小程序",
+   "miniprogramRoot": "miniprogram/",
+   "compileType": "miniprogram",
+-  "appid": "touristappid",
++  "appid": "wx6c85a52ac2385329",
+   "projectname": "liangcang",
+   "libVersion": "3.5.0",
++  "packOptions": {
++    "ignore": [],
++    "include": []
++  },
+   "setting": {
+     "urlCheck": false,
+     "es6": true,
+     "enhance": true,
+     "postcss": true,
+     "minified": true,
+-    "ignoreDevUnusedFiles": false
++    "minifyWXML": true,
++    "uglifyFileName": false,
++    "ignoreDevUnusedFiles": false,
++    "useCompilerPlugins": false,
++    "packNpmRelationList": [],
++    "babelSetting": {
++      "ignore": [],
++      "disablePlugins": [],
++      "outputPath": ""
++    }
+   }
+ }
+diff --git a/scripts/smoke-miniprogram.mjs b/scripts/smoke-miniprogram.mjs
+index 20cb58f..c050e56 100644
+--- a/scripts/smoke-miniprogram.mjs
++++ b/scripts/smoke-miniprogram.mjs
+@@ -117,10 +117,13 @@ globalThis.wx = {
+   },
+   getStorageSync: (key) => storage.get(key),
+   setStorageSync: (key, value) => storage.set(key, value),
++  getAccountInfoSync: () => ({ miniProgram: { envVersion: 'develop' } }),
+   getNetworkType: ({ success }) => success({ networkType: '4g' }),
+   onNetworkStatusChange: () => {},
+   navigateTo: () => {},
+   setNavigationBarTitle: () => {},
++  showShareMenu: () => {},
++  createVideoContext: () => ({ play() {} }),
+   showToast: (opts) => toasts.push(opts.title),
+   showModal: () => {},
+   showLoading: (opts) => toasts.push(`loading:${opts.title}`),
+@@ -159,7 +162,10 @@ const makePage = (options) => {
+   return instance;
+ };
+ 
+-await import(pathToFileURL(path.join(root, 'miniprogram/config.js')).href);
++const config = await import(pathToFileURL(path.join(root, 'miniprogram/config.js')).href);
++// 开发版必须打本机服务，否则开发机上的冒烟会悄悄打到线上域名
++assert.equal(config.ENV_VERSION, 'develop', 'stub 账号信息为开发版');
++assert.equal(config.API_BASE, base, '开发版请求地址是本机服务');
+ await load('app.js');
+ const app = { ...appOptions };
+ app.onLaunch();
+diff --git a/scripts/verify-pack-error.mjs b/scripts/verify-pack-error.mjs
+index d94d799..ecb167b 100644
+--- a/scripts/verify-pack-error.mjs
++++ b/scripts/verify-pack-error.mjs
+@@ -22,6 +22,7 @@ globalThis.wx = {
+   },
+   getStorageSync: (key) => storage.get(key),
+   setStorageSync: (key, value) => storage.set(key, value),
++  getAccountInfoSync: () => ({ miniProgram: { envVersion: 'develop' } }),
+   getNetworkType: ({ success }) => success({ networkType: '4g' }),
+   onNetworkStatusChange: () => {},
+   navigateTo: () => {},

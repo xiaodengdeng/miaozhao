@@ -1,8 +1,12 @@
 /** 内容包加载错误文案：按“为什么失败”给出不同提示，避免用户把“加载失败”误读成“没有内容” */
+import { ENV_VERSION } from '../config.js';
 
 export const PACK_TIMEOUT_MS = 8000;
 
-const COPY = {
+const IS_DEV = ENV_VERSION === 'develop';
+
+// 开发版：提示指向开发者工具与本机服务，方便自己排查
+const DEV_COPY = {
   blocked: {
     badge: '域名被拦',
     title: '请求被开发者工具拦住了',
@@ -13,6 +17,24 @@ const COPY = {
     title: '连不上本地服务',
     desc: '服务没启动，或地址、端口不对。确认 server 目录里 npm start 在跑，再点重试。',
   },
+};
+
+// 体验版/正式版：用户看不懂开发者工具和 npm start，只说明可重试
+const USER_COPY = {
+  blocked: {
+    badge: '网络异常',
+    title: '内容暂时没加载出来',
+    desc: '网络或服务暂时不可用，请稍后重试。',
+  },
+  offline: {
+    badge: '网络异常',
+    title: '内容暂时没加载出来',
+    desc: '网络或服务暂时不可用，请稍后重试。',
+  },
+};
+
+const COPY = {
+  ...(IS_DEV ? DEV_COPY : USER_COPY),
   timeout: {
     badge: '加载超时',
     title: '超过 8 秒没有响应',

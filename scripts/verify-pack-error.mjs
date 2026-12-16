@@ -22,6 +22,7 @@ globalThis.wx = {
   },
   getStorageSync: (key) => storage.get(key),
   setStorageSync: (key, value) => storage.set(key, value),
+  getAccountInfoSync: () => ({ miniProgram: { envVersion: 'develop' } }),
   getNetworkType: ({ success }) => success({ networkType: '4g' }),
   onNetworkStatusChange: () => {},
   navigateTo: () => {},

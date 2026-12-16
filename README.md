@@ -7,7 +7,7 @@
 1. 用微信开发者工具导入 **`F:\tuanqi\liangcang`**（不是 `miniprogram` 子目录）。
 2. 打开「详情 → 本地设置」，勾选 **「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」**。
    小程序请求的是本机 `http://127.0.0.1:3010`，未勾选时请求会被工具直接拦截，界面会显示「请求被开发者工具拦住了」的错误态。
-3. 确认 `appid`（`project.config.json` 里为 `touristappid`，可换成自己的测试号）。
+3. 确认 `appid`：工程配置只在根目录 `project.config.json`（`miniprogramRoot` 指向 `miniprogram/`，`appid` 为 `wx6c85a52ac2385329`）。本机调试项写进 `project.private.config.json`，该文件已加入 `.gitignore`，不要提交。
 
 ## 起服务
 
