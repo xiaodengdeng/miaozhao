@@ -41,6 +41,11 @@ Page({
     this.mediaSeeking = false; // 分组音频进度条拖动中
     this.audioSecond = -1; // 上次回写的整数秒，用于进度节流
     this.audioDurationMark = -1; // 上次回写的总时长
+    this.autoPlayAttempted = false; // 每个页面实例只自动起播一次
+    this.autoPlayStarted = false; // 自动起播是否真的播起来
+    this.autoPlayIndex = -1; // 自动起播的目标：-1 主音频，>=0 分组音频下标
+    this.autoPlayHint = ''; // 主音频自动起播未成功的提示
+    this.mediaAutoPlayHint = ''; // 分组音频自动起播未成功的提示
     this.setData({ id: options.id, favorite: isFavorite(this.id) });
     this.unsubscribeFav = subscribe('favorites', () => {
       this.setData({ favorite: isFavorite(this.id) });
@@ -52,12 +57,13 @@ Page({
     this.load();
   },
 
-  /** 从其他页面或后台回来：按全局播放器当前状态同步进度，不重新起播 */
+  /** 从其他页面或后台回来：只按全局播放器状态同步进度，不重新起播 */
   onShow() {
     this.syncAudio(getAudioState());
   },
 
   onUnload() {
+    clearTimeout(this.autoPlayTimer);
     this.unsubscribeFav?.();
     this.unsubscribeAudio?.();
   },
@@ -98,6 +104,7 @@ Page({
         });
         recordView(item);
         this.syncAudio(getAudioState());
+        this.autoPlay(item);
       })
       .catch(() => {
         const cached = findContent(this.id);
@@ -110,7 +117,54 @@ Page({
           mediaDurationTexts: ((cached && cached.media) || []).map((media) => formatClock(media.duration)),
         });
         this.syncAudio(getAudioState());
+        this.autoPlay(cached);
       });
+  },
+
+  /**
+   * 详情加载完成后自动起播一次：普通内容播主音频，「其他」类型播第一条分组音频。
+   * 每个页面实例只尝试一次，onShow 与状态同步都不会再次触发；
+   * 全局播放器本来就是这一条时（在播或暂停）只续播/同步，不打断。
+   */
+  autoPlay(item) {
+    if (!item) return;
+    const audio = getAudioState();
+
+    if (item.type === 'other') {
+      const list = item.media || [];
+      const index = list.findIndex((media) => media.type === 'audio' && media.url);
+      if (index < 0 || this.autoPlayAttempted) return;
+      this.autoPlayAttempted = true;
+      this.autoPlayIndex = index;
+      const playMode = item.group?.playMode || 'sequential';
+      if (audio.currentId === this.id && audio.currentIndex === index) return;
+      toggleMediaAudio(this.id, list, index, playMode);
+      this.watchAutoPlay();
+      return;
+    }
+
+    if (!item.audio || !item.audio.url || this.autoPlayAttempted) return;
+    this.autoPlayAttempted = true;
+    this.autoPlayIndex = -1;
+    if (audio.currentId === this.id && audio.currentIndex === -1) return;
+    toggleAudio(this.id, { ...item.audio, title: item.title });
+    this.watchAutoPlay();
+  },
+
+  /**
+   * 自动起播兜底：起播请求发出后既没播起来也没报错（被系统/微信静默拦截），
+   * 给一次可见提示，让用户手动点「播放」。真的播起来或失败时不打扰。
+   */
+  watchAutoPlay() {
+    clearTimeout(this.autoPlayTimer);
+    this.autoPlayTimer = setTimeout(() => {
+      const audio = getAudioState();
+      if (this.autoPlayStarted || audio.playing || audio.error) return;
+      if (audio.currentId !== this.id || audio.currentIndex !== this.autoPlayIndex) return;
+      if (this.autoPlayIndex < 0) this.autoPlayHint = '自动播放没起来，点播放按钮开始';
+      else this.mediaAutoPlayHint = '自动播放没起来，点播放按钮开始';
+      this.syncAudio(audio);
+    }, 2000);
   },
 
   /** 全局音频状态 → 页面 UI；只有播的是当前这条才显示进度 */
@@ -118,6 +172,8 @@ Page({
     if (audio.currentId !== this.id) {
       this.audioSecond = -1;
       this.audioDurationMark = -1;
+      this.autoPlayHint = '';
+      this.mediaAutoPlayHint = '';
       this.setData({
         audioIsMine: false,
         audioPlaying: false,
@@ -139,17 +195,23 @@ Page({
     const second = Math.floor(current);
     const duration = audio.duration || 0;
     const remain = Math.max(0, duration - current);
+    if (audio.playing) {
+      // 真的播起来了：记下自动起播已生效，并清掉兜底提示
+      if (audio.currentIndex === this.autoPlayIndex) this.autoPlayStarted = true;
+      if (isMedia) this.mediaAutoPlayHint = '';
+      else this.autoPlayHint = '';
+    }
     const patch = {
       audioIsMine: !isMedia,
       audioPlaying: !isMedia && audio.playing,
-      audioError: !isMedia && audio.error ? '语音加载失败，点重试再听一次' : '',
+      audioError: isMedia ? '' : audio.error ? '语音加载失败，点播放再听一次' : this.autoPlayHint,
       audioDuration: isMedia ? 0 : duration,
       audioDurationText: formatClock(isMedia ? 0 : duration),
       mediaAudioIndex: isMedia ? audio.currentIndex : -1,
       mediaAudioPlaying: isMedia && audio.playing,
       mediaAudioDuration: isMedia ? duration : 0,
       mediaAudioDurationText: formatClock(isMedia ? duration : 0),
-      mediaAudioError: isMedia && audio.error ? '这段音频加载失败，点重试再听一次' : '',
+      mediaAudioError: isMedia ? (audio.error ? '这段音频加载失败，点播放再听一次' : this.mediaAutoPlayHint) : '',
     };
     // 进度回写节流：整数秒没变就不刷新，避免 onTimeUpdate 每 250ms 拉一次 setData
     if (second !== this.audioSecond || duration !== this.audioDurationMark) {
@@ -173,6 +235,9 @@ Page({
   onAudioToggle() {
     const { item } = this.data;
     if (!item || !item.audio) return;
+    // 用户手动点了播放：撤掉自动起播兜底提示
+    clearTimeout(this.autoPlayTimer);
+    this.autoPlayHint = '';
     toggleAudio(this.id, { ...item.audio, title: item.title });
     track('audio_toggle', { contentId: this.id, page: 'detail' });
   },
@@ -204,11 +269,12 @@ Page({
     });
   },
 
-  /** 播放失败重试：error 状态下 toggleAudio 会重设 src 重新拉流 */
+  /** 播放失败重试（也用于自动起播被拦后的手动「播放」） */
   onAudioRetry() {
     const { item } = this.data;
     if (!item || !item.audio) return;
     this.audioSeeking = false;
+    this.autoPlayHint = '';
     toggleAudio(this.id, { ...item.audio, title: item.title });
   },
 
@@ -218,6 +284,9 @@ Page({
     const list = this.data.item?.media || [];
     const media = list[index];
     if (!media || media.type !== 'audio') return;
+    // 用户手动点了播放：撤掉自动起播兜底提示
+    clearTimeout(this.autoPlayTimer);
+    this.mediaAutoPlayHint = '';
     toggleMediaAudio(this.id, list, index, this.data.item?.group?.playMode || 'sequential');
     // 分组音频按媒体所属内容 id 归集播放量，缺省回退到当前详情 id
     track('audio_toggle', { contentId: media.content_id || this.id, page: 'detail' });
@@ -245,7 +314,7 @@ Page({
     });
   },
 
-  /** 分组音频播放失败重试：error 状态下 toggleMediaAudio 会重设 src 重新拉流 */
+  /** 分组音频播放失败重试（也用于自动起播被拦后的手动「播放」） */
   onMediaAudioRetry(e) {
     const index = Number(e.currentTarget.dataset.index);
     const item = this.data.item;
@@ -253,6 +322,7 @@ Page({
     const media = list[index];
     if (!media || media.type !== 'audio') return;
     this.mediaSeeking = false;
+    this.mediaAutoPlayHint = '';
     toggleMediaAudio(this.id, list, index, item?.group?.playMode || 'sequential');
   },
 

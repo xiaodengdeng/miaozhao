@@ -61,7 +61,7 @@
       </view>
       <view class="audio-card__error" wx:if="{{audioError}}">
         <text class="audio-card__error-text">{{audioError}}</text>
-        <view class="audio-card__retry" bindtap="onAudioRetry">重试</view>
+        <view class="audio-card__retry" bindtap="onAudioRetry">播放</view>
       </view>
       <view class="audio-card__hint">可以锁屏或离开页面继续听</view>
     </view>
@@ -124,7 +124,7 @@
           </view>
           <view class="audio-card__error" wx:if="{{mediaAudioIndex === index && mediaAudioError}}">
             <text class="audio-card__error-text">{{mediaAudioError}}</text>
-            <view class="audio-card__retry" data-index="{{index}}" bindtap="onMediaAudioRetry">重试</view>
+            <view class="audio-card__retry" data-index="{{index}}" bindtap="onMediaAudioRetry">播放</view>
           </view>
         </view>
       </block>
